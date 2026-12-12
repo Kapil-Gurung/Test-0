@@ -1,0 +1,1471 @@
+/* =========================================
+   1. ROOT VARIABLES & RESET
+   ========================================= */
+:root {
+    --primary-dark: #050a14;
+    --primary-blue: #0a192f;
+    --mid-blue: #112240;
+    --accent-blue: #233554;
+    --highlight-blue: #64ffda;
+    --gold: #d4af37;
+    --gold-light: #f4e4ba;
+    --gold-dark: #b8941f;
+    --glow-blue: rgba(100, 255, 218, 0.1);
+    --glow-gold: rgba(212, 175, 55, 0.2);
+    --text-primary: #e6f1ff;
+    --text-secondary: #8892b0;
+    --glass-bg: rgba(17, 34, 64, 0.6);
+    --glass-border: rgba(212, 175, 55, 0.2);
+    --glass-highlight: rgba(255, 255, 255, 0.05);
+    --transition-smooth: all 0.4s cubic-bezier(0.645, 0.045, 0.355, 1);
+    --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-heading: 'Playfair Display', Georgia, serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+}
+
+body {
+    font-family: var(--font-main);
+    background-color: var(--primary-dark);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    cursor: none;
+    line-height: 1.6;
+}
+
+/* =========================================
+   2. BLENDER-LIKE LIVE BACKGROUND
+   ========================================= */
+.blender-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -2;
+    background: 
+        radial-gradient(circle at 15% 50%, rgba(212, 175, 55, 0.08), transparent 50%),
+        radial-gradient(circle at 85% 30%, rgba(35, 53, 84, 0.6), transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(100, 255, 218, 0.05), transparent 50%);
+    background-size: 200% 200%;
+    animation: blenderFluid 15s ease-in-out infinite alternate;
+}
+
+@keyframes blenderFluid {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+#metallicCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* =========================================
+   3. CUSTOM CURSOR & MICRO-INTERACTIONS
+   ========================================= */
+.cursor {
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+    box-shadow: 0 0 10px var(--gold);
+}
+
+.cursor-follower {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s, border-color 0.3s;
+    opacity: 0.6;
+}
+
+.cursor.hovered {
+    width: 12px;
+    height: 12px;
+    background: var(--gold-light);
+}
+
+.cursor-follower.hovered {
+    width: 60px;
+    height: 60px;
+    border-color: var(--gold-light);
+    background: var(--glow-gold);
+}
+
+/* =========================================
+   4. SMOOTH LOADER
+   ========================================= */
+.loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--primary-dark);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    transition: opacity 0.8s ease, visibility 0.8s;
+}
+
+.loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.loader-content {
+    text-align: center;
+}
+
+.loader-logo {
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 8px;
+    margin-bottom: 2rem;
+    animation: pulseGlow 2s infinite ease-in-out;
+    text-shadow: 0 0 20px var(--glow-gold);
+}
+
+.loader-bar {
+    width: 200px;
+    height: 2px;
+    background: var(--accent-blue);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+}
+
+.loader-progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    box-shadow: 0 0 10px var(--gold);
+    animation: loadProgress 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes loadProgress {
+    0% { width: 0%; }
+    100% { width: 100%; }
+}
+
+@keyframes pulseGlow {
+    0%, 100% { opacity: 1; text-shadow: 0 0 10px var(--glow-gold); }
+    50% { opacity: 0.7; text-shadow: 0 0 30px var(--glow-gold); }
+}
+
+/* =========================================
+   5. GLASS & GLOSSY EFFECTS
+   ========================================= */
+.glass-effect {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 var(--glass-highlight);
+}
+
+.glass-card {
+    background: linear-gradient(135deg, var(--glass-bg) 0%, rgba(35, 53, 84, 0.4) 100%);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+}
+
+.glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.1), transparent);
+    transition: left 0.6s;
+}
+
+.glass-card:hover::before {
+    left: 100%;
+}
+
+.glass-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 
+        0 20px 60px rgba(212, 175, 55, 0.3),
+        inset 0 1px 0 var(--glass-highlight);
+    border-color: var(--gold);
+}
+
+/* =========================================
+   6. NAVIGATION
+   ========================================= */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    padding: 1.5rem 0;
+    transition: var(--transition-smooth);
+}
+
+.navbar.scrolled {
+    padding: 1rem 0;
+    background: rgba(5, 10, 20, 0.95);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.nav-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo h2 {
+    font-family: var(--font-heading);
+    color: var(--gold);
+    font-size: 2rem;
+    letter-spacing: 4px;
+    font-weight: 700;
+    text-shadow: 0 0 10px var(--glow-gold);
+}
+
+.logo span {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 2.5rem;
+}
+
+.nav-links a {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: var(--transition-smooth);
+    position: relative;
+    padding: 0.5rem 0;
+}
+
+.nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transition: width 0.3s;
+    box-shadow: 0 0 10px var(--gold);
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+    width: 100%;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--gold);
+}
+
+.hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    z-index: 1001;
+}
+
+.hamburger span {
+    width: 28px;
+    height: 3px;
+    background: var(--gold);
+    transition: var(--transition-smooth);
+    border-radius: 2px;
+}
+
+/* =========================================
+   7. HERO SECTION WITH PARALLAX
+   ========================================= */
+.hero {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 50%, var(--mid-blue) 100%);
+    opacity: 0.9;
+}
+
+.hero-content {
+    text-align: center;
+    z-index: 1;
+    padding: 2rem;
+    max-width: 900px;
+}
+
+.hero-content h1 {
+    font-family: var(--font-heading);
+    font-size: 5rem;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, var(--text-primary) 0%, var(--gold) 50%, var(--gold-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+    line-height: 1.2;
+    text-shadow: 0 0 30px var(--glow-gold);
+}
+
+.hero-content p {
+    font-size: 1.5rem;
+    color: var(--text-secondary);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+}
+
+.btn-glass {
+    padding: 1.2rem 3rem;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.1));
+    backdrop-filter: blur(10px);
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-glass::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: var(--gold);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn-glass:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-glass:hover {
+    color: var(--primary-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px var(--glow-gold);
+}
+
+.btn-glass span {
+    position: relative;
+    z-index: 1;
+}
+
+/* Scroll Indicator */
+.scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.mouse {
+    width: 30px;
+    height: 50px;
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    position: relative;
+}
+
+.wheel {
+    width: 4px;
+    height: 10px;
+    background: var(--gold);
+    border-radius: 2px;
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: scroll 2s infinite;
+    box-shadow: 0 0 5px var(--gold);
+}
+
+@keyframes scroll {
+    0% { top: 10px; opacity: 1; }
+    100% { top: 30px; opacity: 0; }
+}
+
+/* =========================================
+   8. CONTAINER & SECTION TITLES
+   ========================================= */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+.section-title {
+    font-family: var(--font-heading);
+    font-size: 3rem;
+    text-align: center;
+    margin-bottom: 4rem;
+    color: var(--gold);
+    position: relative;
+    font-weight: 700;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    box-shadow: 0 0 10px var(--gold);
+}
+
+/* =========================================
+   9. STATS SECTION
+   ========================================= */
+.stats-section {
+    padding: 6rem 0;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2.5rem;
+}
+
+.stat-card {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.stat-number {
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    font-family: var(--font-heading);
+    text-shadow: 0 0 20px var(--glow-gold);
+}
+
+.stat-label {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* =========================================
+   10. CARD ARC CAROUSEEL (3D)
+   ========================================= */
+.carousel-section {
+    padding: 6rem 0;
+}
+
+.arc-carousel {
+    perspective: 1200px;
+    height: 450px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.carousel-track {
+    display: flex;
+    gap: 2rem;
+    transform-style: preserve-3d;
+    animation: carousel3D 25s infinite linear;
+}
+
+.carousel-card {
+    min-width: 320px;
+    padding: 2.5rem;
+    text-align: center;
+    transform: rotateY(0deg);
+    transition: var(--transition-smooth);
+}
+
+.carousel-card:hover {
+    transform: rotateY(10deg) scale(1.05);
+}
+
+.card-icon {
+    font-size: 3.5rem;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 15px var(--glow-gold);
+}
+
+.carousel-card h3 {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+}
+
+.carousel-card p {
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+@keyframes carousel3D {
+    0% { transform: rotateY(0deg) translateZ(-200px); }
+    100% { transform: rotateY(360deg) translateZ(-200px); }
+}
+
+/* =========================================
+   11. STACKING CARDS
+   ========================================= */
+.stacking-section {
+    padding: 6rem 0;
+}
+
+.stacking-cards {
+    position: relative;
+    height: 600px;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.stack-card {
+    position: absolute;
+    width: 100%;
+    padding: 3rem;
+    transition: var(--transition-smooth);
+    cursor: pointer;
+}
+
+.stack-card:nth-child(1) { top: 0; z-index: 4; }
+.stack-card:nth-child(2) { top: 60px; z-index: 3; transform: scale(0.95); }
+.stack-card:nth-child(3) { top: 120px; z-index: 2; transform: scale(0.9); }
+.stack-card:nth-child(4) { top: 180px; z-index: 1; transform: scale(0.85); }
+
+.stack-card:hover {
+    transform: translateY(-20px) scale(1.05);
+    z-index: 10;
+}
+
+.stack-card h3 {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 1rem;
+}
+
+.stack-card p {
+    color: var(--text-secondary);
+    line-height: 1.8;
+    font-size: 1.1rem;
+}
+
+/* =========================================
+   12. PAGE HEADER
+   ========================================= */
+.page-header {
+    padding: 12rem 0 6rem;
+    text-align: center;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-blue));
+    position: relative;
+}
+
+.page-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, var(--glow-gold), transparent 70%);
+    opacity: 0.3;
+}
+
+.page-header h1 {
+    font-family: var(--font-heading);
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--text-primary), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    z-index: 1;
+}
+
+.page-header p {
+    font-size: 1.3rem;
+    color: var(--text-secondary);
+    position: relative;
+    z-index: 1;
+}
+
+/* =========================================
+   13. REVEAL ANIMATIONS
+   ========================================= */
+.reveal-text {
+    opacity: 0;
+    transform: translateY(40px);
+    animation: reveal 1s forwards;
+}
+
+.reveal-text.delay-1 { animation-delay: 0.3s; }
+.reveal-text.delay-2 { animation-delay: 0.6s; }
+
+@keyframes reveal {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   14. ABOUT SECTION
+   ========================================= */
+.about-content {
+    padding: 6rem 0;
+}
+
+.about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 6rem;
+    align-items: center;
+}
+
+.about-text h2 {
+    font-family: var(--font-heading);
+    color: var(--gold);
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+}
+
+.about-text p {
+    line-height: 1.9;
+    margin-bottom: 1.5rem;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+}
+
+.image-frame {
+    overflow: hidden;
+    border-radius: 20px;
+    border: 2px solid var(--glass-border);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.image-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s;
+}
+
+.image-frame:hover img {
+    transform: scale(1.1);
+}
+
+/* Timeline */
+.timeline {
+    margin-bottom: 6rem;
+}
+
+.timeline-container {
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.timeline-container::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--gold), var(--highlight-blue));
+    transform: translateX(-50%);
+    box-shadow: 0 0 10px var(--gold);
+}
+
+.timeline-item {
+    margin-bottom: 4rem;
+    position: relative;
+}
+
+.timeline-item:nth-child(odd) .timeline-content {
+    margin-left: auto;
+    margin-right: 0;
+}
+
+.timeline-item:nth-child(even) .timeline-content {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+.timeline-content {
+    width: 45%;
+    padding: 2rem;
+}
+
+.timeline-content h3 {
+    font-family: var(--font-heading);
+    color: var(--gold);
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.timeline-content p {
+    color: var(--text-secondary);
+}
+
+/* Values Section */
+.values-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2.5rem;
+}
+
+.value-card {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.value-icon {
+    font-size: 3.5rem;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 15px var(--glow-gold);
+}
+
+.value-card h3 {
+    font-family: var(--font-heading);
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.value-card p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+/* =========================================
+   15. FOCUS FRAME (ACADEMICS)
+   ========================================= */
+.focus-frame {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    padding: 2rem 0;
+    scroll-snap-type: x mandatory;
+}
+
+.focus-item {
+    min-width: 320px;
+    transition: var(--transition-smooth);
+    scroll-snap-align: center;
+}
+
+.focus-item.active {
+    transform: scale(1.1);
+}
+
+.focus-icon {
+    font-size: 3.5rem;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 15px var(--glow-gold);
+}
+
+.focus-content h3 {
+    font-family: var(--font-heading);
+    color: var(--text-primary);
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+
+.focus-content p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+/* Curriculum Section */
+.curriculum-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2.5rem;
+}
+
+.curriculum-card h3 {
+    font-family: var(--font-heading);
+    color: var(--gold);
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.grade {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+}
+
+.curriculum-card ul {
+    list-style: none;
+}
+
+.curriculum-card li {
+    padding: 0.8rem 0;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--glass-border);
+    position: relative;
+    padding-left: 1.5rem;
+}
+
+.curriculum-card li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+}
+
+/* =========================================
+   16. ADMISSIONS PROCESS
+   ========================================= */
+.process-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2.5rem;
+    margin-bottom: 6rem;
+}
+
+.step-card {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.step-number {
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    font-family: var(--font-heading);
+    text-shadow: 0 0 20px var(--glow-gold);
+}
+
+.step-card h3 {
+    font-family: var(--font-heading);
+    color: var(--text-primary);
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+
+.step-card p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+/* Requirements Section */
+.requirements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2.5rem;
+}
+
+.requirement-card h3 {
+    font-family: var(--font-heading);
+    color: var(--gold);
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.requirement-card ul {
+    list-style: none;
+}
+
+.requirement-card li {
+    padding: 0.8rem 0;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+/* Apply Section */
+.apply-section {
+    padding: 6rem 0;
+}
+
+.apply-card {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 4rem 3rem;
+}
+
+.apply-card h2 {
+    font-family: var(--font-heading);
+    color: var(--gold);
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.apply-card p {
+    color: var(--text-secondary);
+    margin-bottom: 2.5rem;
+    font-size: 1.1rem;
+}
+
+/* =========================================
+   17. RESEARCH SECTION
+   ========================================= */
+.research-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2.5rem;
+}
+
+.research-card {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.research-icon {
+    font-size: 3.5rem;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 15px var(--glow-gold);
+}
+
+.research-card h3 {
+    font-family: var(--font-heading);
+    color: var(--text-primary);
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+
+.research-card p {
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+}
+
+.research-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--glass-border);
+}
+
+.research-stats span {
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+/* Labs Section */
+.labs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2.5rem;
+}
+
+.lab-card h3 {
+    font-family: var(--font-heading);
+    color: var(--gold);
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+
+.lab-card p {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    line-height: 1.7;
+}
+
+.lab-card ul {
+    list-style: none;
+}
+
+.lab-card li {
+    padding: 0.8rem 0;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+/* =========================================
+   18. CAMPUS ACTIVITIES
+   ========================================= */
+.activities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2.5rem;
+}
+
+.activity-card {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.activity-icon {
+    font-size: 3.5rem;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 15px var(--glow-gold);
+}
+
+.activity-card h3 {
+    font-family: var(--font-heading);
+    color: var(--text-primary);
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+
+.activity-card p {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+.activity-count {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.6rem 1.5rem;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.1));
+    border: 1px solid var(--gold);
+    border-radius: 25px;
+    color: var(--gold);
+    font-weight: 600;
+}
+
+/* Facilities Section */
+.facilities-showcase {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2.5rem;
+}
+
+.facility-item {
+    overflow: hidden;
+}
+
+.facility-image {
+    height: 250px;
+    overflow: hidden;
+    margin: -2.5rem -2.5rem 1.5rem -2.5rem;
+    border-radius: 20px 20px 0 0;
+}
+
+.facility-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s;
+}
+
+.facility-item:hover .facility-image img {
+    transform: scale(1.1);
+}
+
+.facility-info h3 {
+    font-family: var(--font-heading);
+    color: var(--gold);
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.facility-info p {
+    color: var(--text-secondary);
+}
+
+/* Housing Section */
+.housing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2.5rem;
+}
+
+.housing-card h3 {
+    font-family: var(--font-heading);
+    color: var(--gold);
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+
+.housing-card p {
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    line-height: 1.7;
+}
+
+.housing-card ul {
+    list-style: none;
+}
+
+.housing-card li {
+    padding: 0.8rem 0;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+/* =========================================
+   19. CONTACT SECTION
+   ========================================= */
+.contact-section {
+    padding: 6rem 0;
+}
+
+.contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+}
+
+.contact-info h2,
+.contact-form h2 {
+    font-family: var(--font-heading);
+    color: var(--gold);
+    font-size: 2.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.contact-item {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.contact-icon {
+    font-size: 1.8rem;
+    color: var(--gold);
+    text-shadow: 0 0 10px var(--glow-gold);
+}
+
+.contact-details h3 {
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+}
+
+.contact-details p {
+    color: var(--text-secondary);
+    line-height: 1.8;
+}
+
+/* Form Styles */
+.form-group {
+    margin-bottom: 2rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.8rem;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 1.2rem;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: var(--text-primary);
+    font-family: inherit;
+    transition: var(--transition-smooth);
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 15px var(--glow-gold);
+    background: rgba(17, 34, 64, 0.8);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 150px;
+}
+
+/* Map Section */
+.map-section {
+    padding: 6rem 0;
+}
+
+.map-container {
+    overflow: hidden;
+    border-radius: 20px;
+    border: 2px solid var(--glass-border);
+}
+
+/* =========================================
+   20. FOOTER
+   ========================================= */
+.footer {
+    padding: 4rem 0 2rem;
+    margin-top: 6rem;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 3rem;
+    margin-bottom: 3rem;
+}
+
+.footer-col h3 {
+    font-family: var(--font-heading);
+    color: var(--gold);
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+}
+
+.footer-col h4 {
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+}
+
+.footer-col p {
+    color: var(--text-secondary);
+    line-height: 1.9;
+}
+
+.footer-col ul {
+    list-style: none;
+}
+
+.footer-col li {
+    margin-bottom: 0.8rem;
+}
+
+.footer-col a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: var(--transition-smooth);
+}
+
+.footer-col a:hover {
+    color: var(--gold);
+    padding-left: 5px;
+}
+
+.social-links {
+    display: flex;
+    gap: 1rem;
+}
+
+.social-links a {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 50%;
+    transition: var(--transition-smooth);
+    color: var(--text-primary);
+}
+
+.social-links a:hover {
+    background: var(--gold);
+    color: var(--primary-dark);
+    transform: translateY(-5px) rotate(360deg);
+    box-shadow: 0 10px 25px var(--glow-gold);
+}
+
+.footer-bottom {
+    text-align: center;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+}
+
+/* =========================================
+   21. RESPONSIVE DESIGN
+   ========================================= */
+@media (max-width: 1024px) {
+    .hero-content h1 {
+        font-size: 3.5rem;
+    }
+    
+    .about-grid,
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: rgba(5, 10, 20, 0.98);
+        backdrop-filter: blur(20px);
+        padding: 2rem;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .nav-links.active {
+        display: flex;
+    }
+
+    .hamburger {
+        display: flex;
+    }
+
+    .hero-content h1 {
+        font-size: 2.5rem;
+    }
+
+    .hero-content p {
+        font-size: 1.2rem;
+    }
+
+    .section-title {
+        font-size: 2.2rem;
+    }
+
+    .timeline-container::before {
+        left: 0;
+    }
+
+    .timeline-content {
+        width: 100%;
+        margin-left: 2rem !important;
+    }
+
+    .stacking-cards {
+        height: 500px;
+    }
+
+    .stack-card:nth-child(2) { top: 50px; }
+    .stack-card:nth-child(3) { top: 100px; }
+    .stack-card:nth-child(4) { top: 150px; }
+}
+
+@media (max-width: 480px) {
+    .hero-content h1 {
+        font-size: 2rem;
+    }
+
+    .stat-number {
+        font-size: 3rem;
+    }
+
+    .glass-card {
+        padding: 2rem 1.5rem;
+    }
+}
+
+/* =========================================
+   22. SCROLLBAR STYLING
+   ========================================= */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--primary-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-light);
+}
+
+/* =========================================
+   23. SELECTION STYLING
+   ========================================= */
+::selection {
+    background: var(--gold);
+    color: var(--primary-dark);
+}
+
+::-moz-selection {
+    background: var(--gold);
+    color: var(--primary-dark);
+}
